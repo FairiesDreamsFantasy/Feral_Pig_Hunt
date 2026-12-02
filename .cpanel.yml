@@ -4,7 +4,10 @@ deployment:
     - export DEPLOYPATH=/home/fairiesd/public_html/Arcade/Feral_Pig_Hunt/
     - echo "=== Feral Pig Hunt Deployment Start ==="
     - echo "Target path $DEPLOYPATH"
-    - test -d Public/Feral_Pig_Hunt || (echo "Error: Public/Feral_Pig_Hunt not found" && exit 1)
+    - echo "Installing dependencies and building production bundle on server..."
+    - npm install --no-audit --no-fund
+    - npm run build
+    - test -d Public/Feral_Pig_Hunt || (echo "Error: Public/Feral_Pig_Hunt build failed" && exit 1)
     - /bin/mkdir -p "$DEPLOYPATH"
     - echo "Cleaning old files in deployment target..."
     - /bin/rm -rf "${DEPLOYPATH:?}"*
