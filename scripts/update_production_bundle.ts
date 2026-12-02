@@ -2,24 +2,19 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { build } from 'esbuild';
 import { execSync } from 'child_process';
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-const archiver = require('archiver');
-// Debug: console.log('DEBUG: archiver type:', typeof archiver);
 
 const ROOT = process.cwd();
 
-async function createZip(sourceDir: string, outPath: string) {
+async function createZip(sourceDir: string, outPath: string, excludeArgs: string[] = ['--exclude=dist']) {
   return new Promise((resolve, reject) => {
     try {
       const outDir = path.dirname(outPath);
       if (!fs.existsSync(outDir)) {
         fs.mkdirSync(outDir, { recursive: true });
       }
-      
-      // Use system tar command with --exclude to avoid self-archiving issues
-      // When archiving ROOT, we must exclude the 'dist' directory where the zip itself resides
-      const cmd = `tar -czf "${outPath}" -C "${path.dirname(sourceDir)}" --exclude="dist" "${path.basename(sourceDir)}"`;
+
+      const excludes = excludeArgs.join(' ');
+      const cmd = `tar -czf "${outPath}" -C "${path.dirname(sourceDir)}" ${excludes} "${path.basename(sourceDir)}"`;
       execSync(cmd);
       resolve(null);
     } catch (err) {
@@ -29,24 +24,16 @@ async function createZip(sourceDir: string, outPath: string) {
 }
 
 async function updateProductionBundle() {
-  console.log('[Production Bundle Builder] Initiating production bundle compilation for Public/Feral_Pig_Hunt/ and public/Feral_Pig_Hunt/...');
+  console.log('[Production Bundle Builder] Initiating production bundle compilation for Public/Feral_Pig_Hunt/...');
 
-  // 1. Ensure target directories exist
+  // 1. Ensure canonical target directories exist (no shadow public/ or root Assets/ mirrors)
   const TARGET_DIRS = [
     'Public/Feral_Pig_Hunt',
     'Public/Feral_Pig_Hunt/Assets',
     'Public/Feral_Pig_Hunt/Assets/CSS',
     'Public/Feral_Pig_Hunt/Assets/JS',
-    'public/Feral_Pig_Hunt',
-    'public/Feral_Pig_Hunt/Assets',
-    'public/Feral_Pig_Hunt/Assets/CSS',
-    'public/Feral_Pig_Hunt/Assets/JS',
-    'Assets/CSS',
-    'Assets/JS',
     'Public/Assets/CSS',
     'Public/Assets/JS',
-    'public/Assets/CSS',
-    'public/Assets/JS',
     'dist/zips'
   ];
 
@@ -76,20 +63,11 @@ async function updateProductionBundle() {
   });
   console.log('[Production Bundle Builder] Compiled Public/Feral_Pig_Hunt/Assets/JS/index.js');
 
-  // Copy JS & sourcemap to mirrors
-  const jsOutPathLowercase = path.join(ROOT, 'public/Feral_Pig_Hunt/Assets/JS/index.js');
-  fs.copyFileSync(jsOutPathPublic, jsOutPathLowercase);
-  if (fs.existsSync(jsOutPathPublic + '.map')) {
-    fs.copyFileSync(jsOutPathPublic + '.map', jsOutPathLowercase + '.map');
-  }
-
-  // Copy to Assets/JS if present
-  fs.copyFileSync(jsOutPathPublic, path.join(ROOT, 'Assets/JS/index.js'));
-  if (fs.existsSync(jsOutPathPublic + '.map')) {
-    fs.copyFileSync(jsOutPathPublic + '.map', path.join(ROOT, 'Assets/JS/index.js.map'));
-  }
-  fs.copyFileSync(jsOutPathPublic, path.join(ROOT, 'public/Assets/JS/index.js'));
+  // Synchronize JS & sourcemap to Public/Assets/JS
   fs.copyFileSync(jsOutPathPublic, path.join(ROOT, 'Public/Assets/JS/index.js'));
+  if (fs.existsSync(jsOutPathPublic + '.map')) {
+    fs.copyFileSync(jsOutPathPublic + '.map', path.join(ROOT, 'Public/Assets/JS/index.js.map'));
+  }
 
   // 3. Extract and synchronize compiled Tailwind & custom CSS stylesheet
   console.log('[Production Bundle Builder] Processing compiled styles from Vite dist...');
@@ -105,7 +83,6 @@ async function updateProductionBundle() {
     }
   }
 
-  // If dist CSS is empty, fallback to base stylesheet with arcade styling
   if (!compiledCSSContent) {
     console.warn('[Production Bundle Builder] Warning: No compiled CSS found in dist/assets. Building fallback style...');
     compiledCSSContent = `/* Feral Pig Hunt - Standalone Stylesheet */
@@ -117,16 +94,13 @@ html, body { background: #000; color: #fff; font-family: 'Share Tech Mono', mono
 
   const CSS_TARGETS = [
     'Public/Feral_Pig_Hunt/Assets/CSS/style.css',
-    'public/Feral_Pig_Hunt/Assets/CSS/style.css',
-    'Assets/CSS/style.css',
-    'public/Assets/CSS/style.css',
     'Public/Assets/CSS/style.css'
   ];
 
   for (const cssTarget of CSS_TARGETS) {
     fs.writeFileSync(path.join(ROOT, cssTarget), compiledCSSContent, 'utf8');
   }
-  console.log('[Production Bundle Builder] Synchronized CSS across all target paths.');
+  console.log('[Production Bundle Builder] Synchronized CSS across canonical Public/ paths.');
 
   // 4. Runtime.js setup
   const RUNTIME_JS_CONTENT = `/**
@@ -165,9 +139,6 @@ html, body { background: #000; color: #fff; font-family: 'Share Tech Mono', mono
 
   const RUNTIME_TARGETS = [
     'Public/Feral_Pig_Hunt/Assets/JS/runtime.js',
-    'public/Feral_Pig_Hunt/Assets/JS/runtime.js',
-    'Assets/JS/runtime.js',
-    'public/Assets/JS/runtime.js',
     'Public/Assets/JS/runtime.js'
   ];
 
@@ -175,7 +146,7 @@ html, body { background: #000; color: #fff; font-family: 'Share Tech Mono', mono
     fs.writeFileSync(path.join(ROOT, rtTarget), RUNTIME_JS_CONTENT, 'utf8');
   }
 
-  // 5. Service Worker SW.js setup
+  // 5. Service Worker SW.js setup (inside Public/Feral_Pig_Hunt/)
   const SW_JS_CONTENT = `/**
  * Feral Pig Hunt - Standalone Service Worker (SW.js)
  * Caches essential shell assets for offline gameplay and instant re-loads.
@@ -228,16 +199,7 @@ self.addEventListener('fetch', (event) => {
 });
 `;
 
-  const SW_TARGETS = [
-    'Public/Feral_Pig_Hunt/SW.js',
-    'public/Feral_Pig_Hunt/SW.js',
-    'public/SW.js',
-    'SW.js'
-  ];
-
-  for (const swTarget of SW_TARGETS) {
-    fs.writeFileSync(path.join(ROOT, swTarget), SW_JS_CONTENT, 'utf8');
-  }
+  fs.writeFileSync(path.join(ROOT, 'Public/Feral_Pig_Hunt/SW.js'), SW_JS_CONTENT, 'utf8');
 
   // 6. Index HTML entry points
   const INDEX_HTML_STANDALONE = `<!doctype html>
@@ -261,9 +223,7 @@ self.addEventListener('fetch', (event) => {
 `;
 
   fs.writeFileSync(path.join(ROOT, 'Public/Feral_Pig_Hunt/index.html'), INDEX_HTML_STANDALONE, 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'public/Feral_Pig_Hunt/index.html'), INDEX_HTML_STANDALONE, 'utf8');
 
-  // Subfolder index.html files
   const SUBDIR_INDEX_HTML = (depth: string) => `<!doctype html>
 <html lang="en">
   <head>
@@ -286,12 +246,13 @@ self.addEventListener('fetch', (event) => {
   fs.writeFileSync(path.join(ROOT, 'Public/Feral_Pig_Hunt/Assets/CSS/index.html'), SUBDIR_INDEX_HTML('../../'), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'Public/Feral_Pig_Hunt/Assets/JS/index.html'), SUBDIR_INDEX_HTML('../../'), 'utf8');
 
-  fs.writeFileSync(path.join(ROOT, 'public/Feral_Pig_Hunt/Assets/index.html'), SUBDIR_INDEX_HTML('../'), 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'public/Feral_Pig_Hunt/Assets/CSS/index.html'), SUBDIR_INDEX_HTML('../../'), 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'public/Feral_Pig_Hunt/Assets/JS/index.html'), SUBDIR_INDEX_HTML('../../'), 'utf8');
-
   console.log('[Production Bundle Builder] Generating ZIP archives...');
-  await createZip(ROOT, path.join(ROOT, 'dist/zips/Feral_Pig_Hunt_Source_V0.6.zip'));
+  await createZip(ROOT, path.join(ROOT, 'dist/zips/Feral_Pig_Hunt_Source_V0.6.zip'), [
+    '--exclude=dist',
+    '--exclude=node_modules',
+    '--exclude=.git',
+    '--exclude=.backup'
+  ]);
   await createZip(path.join(ROOT, 'Public/Feral_Pig_Hunt/'), path.join(ROOT, 'dist/zips/Feral_Pig_Hunt_V0.6.zip'));
   console.log('[Production Bundle Builder] Production bundle update for Public/Feral_Pig_Hunt/ successfully completed!');
 }
