@@ -71,7 +71,7 @@ jobs:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Feral Pig Hunt - Compiled Production Build v${{ steps.meta.outputs.version }} (Build ${{ github.run_number }})
           body: |
-            Automated production build generated from `Stable` by GitHub Actions.
+            Automated production build generated from `Stable` branch merge by GitHub Actions.
 
             **Server Deployment Info:**
             - **VPS Repository**: `/home/fairiesd/Repositories/Feral-Pig-Hunt`
