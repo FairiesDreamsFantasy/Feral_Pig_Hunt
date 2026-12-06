@@ -7,6 +7,7 @@ export * from './General/index.tsx';
 interface LandingPageProps {
   onStartGame: () => void;
   onOpenInsertAI: () => void;
+  onOpenFeralPigsScores: () => void;
   hasAIConfigured: boolean;
   highScore: number;
 }
@@ -14,6 +15,7 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({
   onStartGame,
   onOpenInsertAI,
+  onOpenFeralPigsScores,
   hasAIConfigured,
   highScore,
 }) => {
@@ -98,20 +100,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="flex flex-col items-center gap-4 w-full">
           <VersionBadge />
-          <div id="Action_Buttons" className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md justify-center pt-2">
+          <div id="Action_Buttons" className="flex flex-row flex-wrap items-center gap-4 w-full max-w-4xl justify-center pt-2">
             <button
               id="Start_Game_Btn"
               onClick={onStartGame}
-              className="w-full sm:w-auto px-8 py-4 bg-[#39ff14] text-black hover:bg-[#32e012] text-sm md:text-base font-bold uppercase tracking-widest pixel-font transition shadow-[0_0_20px_rgba(57,255,20,0.6)] cursor-pointer"
+              className="px-8 py-4 bg-[#39ff14] text-black hover:bg-[#32e012] text-sm md:text-base font-bold uppercase tracking-widest pixel-font transition shadow-[0_0_20px_rgba(57,255,20,0.6)] cursor-pointer"
             >
               Start Game
             </button>
             <button
               id="Insert_AI_Btn"
               onClick={onOpenInsertAI}
-              className="w-full sm:w-auto px-6 py-4 bg-[#0d0d1a] border-2 border-[#00f0ff] text-[#00f0ff] hover:bg-[#00f0ff]/10 text-sm md:text-base font-bold uppercase tracking-widest pixel-font transition shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer"
+              className="px-6 py-4 bg-[#0d0d1a] border-2 border-[#00f0ff] text-[#00f0ff] hover:bg-[#00f0ff]/10 text-sm md:text-base font-bold uppercase tracking-widest pixel-font transition shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer"
             >
               Insert AI
+            </button>
+            <button
+              id="Feral_Pigs_Scores_Btn"
+              onClick={onOpenFeralPigsScores}
+              className="px-6 py-4 bg-[#0d0d1a] border-2 border-[#ffe600] text-[#ffe600] hover:bg-[#ffe600]/10 text-sm md:text-base font-bold uppercase tracking-widest pixel-font transition shadow-[0_0_15px_rgba(255,230,0,0.3)] cursor-pointer"
+            >
+              Feral Pigs With Score Values
             </button>
           </div>
         </div>

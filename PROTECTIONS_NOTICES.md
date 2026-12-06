@@ -269,4 +269,9 @@ This file establishes permanent protection notices for all code, modules, algori
       - Added statistical rolling mean latency ($\mu$) and jitter ($\sigma$) calculation for connection diagnostics.
       - Shielded the game loop with comprehensive uncaught error boundaries, preventing unhandled rejections from disrupting gameplay.
 
+34. **Feral Pigs With Score Values, Scientific Anatomy & Variant Expansion**:
+    - Implemented semantic HTML catalog page `src/System/UI/Feral_Pigs_With_Score_Values/` (with `General/` data builder and UI Registry node `src/System/Registry/UI/Feral_Pigs_With_Score_Values/`), accessible from the `"Feral Pigs With Score Values"` button placed directly to the right of `"Insert AI"` on the Landing Page.
+    - Displays all 23 Feral Pig color coats, 8 coat patterns (`Solid`, `Spotted`, `Belted`, `Striped`, `Dappled`, `Tuxedo`, `Brindle`, `Mottled`), 4 size tiers (`SMALL`, `MEDIUM`, `LARGE`, `GIANT`), scientific tusk lengths (`2"` up to `16"`), variable HP durability bars, and adjusted combat score values (`DIVING_INTERCEPT_BONUS = 250`), followed by `"Go Back"` (left) and `"Start Game"` (right) navigation controls.
+    - Upgraded `renderFeralPig` (`src/Characters/Feral_Pigs/index.tsx`) with articulated snuffling snouts, moving/blinking fierce glowing eyes, whipping curly tails, flaring dorsal/cheek bristles, and full coat-pattern overlays driven by flat mathematical modules (`HarmonicKinematics.ts`, `EasingAndSplines.ts`, `DPIScalingAndViewport.ts`, `PixelDensityMetrics.ts`, `SpatialThreatMatrix.ts`, and `FormationTacticsEngine.ts`).
+
 *Protected under Open-Source CC BY-SA 4.0 and GPL v3.*

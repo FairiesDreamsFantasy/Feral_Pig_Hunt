@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { LandingPage } from './System/UI/Landing_Page/index.tsx';
+import { FeralPigsWithScoreValues } from './System/UI/Feral_Pigs_With_Score_Values/index.tsx';
 import { PlayAreaIndex as PlayArea } from './System/UI/Play_Area/Index/index.tsx';
 import { AdSystemCoordinator } from './System/UI/Ads/Index/index.tsx';
 import { InsertAIGeminiModal } from './System/UI/Modal/Insert_AI/Gemini/index.tsx';
 import { GeminiTier } from './System/AI/General/index.tsx';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'LANDING' | 'INTERSTITIAL_AD' | 'PLAY_AREA'>('LANDING');
+  const [currentView, setCurrentView] = useState<'LANDING' | 'FERAL_PIGS_SCORES' | 'INTERSTITIAL_AD' | 'PLAY_AREA'>('LANDING');
   const [adReason, setAdReason] = useState<'START_GAME' | 'PLAY_AGAIN'>('START_GAME');
   const [sessionKey, setSessionKey] = useState<number>(1);
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
@@ -53,8 +54,16 @@ export default function App() {
         <LandingPage
           onStartGame={handleStartGame}
           onOpenInsertAI={() => setIsAIModalOpen(true)}
+          onOpenFeralPigsScores={() => setCurrentView('FERAL_PIGS_SCORES')}
           hasAIConfigured={Boolean(apiKey && apiKey.trim().length > 0)}
           highScore={highScore}
+        />
+      )}
+
+      {currentView === 'FERAL_PIGS_SCORES' && (
+        <FeralPigsWithScoreValues
+          onGoBack={handleReturnToTitle}
+          onStartGame={handleStartGame}
         />
       )}
 

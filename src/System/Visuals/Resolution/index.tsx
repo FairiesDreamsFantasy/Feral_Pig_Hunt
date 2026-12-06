@@ -208,6 +208,9 @@ export function getScaleMultiplier(
   return Math.min(containerW / canvasW, containerH / canvasH);
 }
 
+export * from './DPIScalingAndViewport.ts';
+export * from './PixelDensityMetrics.ts';
+
 export default {
   RESOLUTION_PROFILES,
   getScaleMultiplier,

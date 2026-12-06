@@ -3,6 +3,8 @@ export * from './8-Bit/index.tsx';
 export * from './16-Bit/index.tsx';
 export * from './32-Bit/index.tsx';
 export * from './64-Bit/index.tsx';
+export * from './HarmonicKinematics.ts';
+export * from './EasingAndSplines.ts';
 export * as ThreeD from './3-D/index.tsx';
 export * as TwoD from './2-D/index.tsx';
 export * as Polygons from './Polygons/index.tsx';

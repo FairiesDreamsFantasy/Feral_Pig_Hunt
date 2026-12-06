@@ -32,6 +32,27 @@ export enum PigColor {
   AMBER = "Amber",
   GRAY = "Gray",
   PEACH = "Peach",
+  RED = "Red",
+  TAN = "Tan",
+  CHESTNUT = "Chestnut",
+  CHARCOAL = "Charcoal",
+  CREAM = "Cream",
+  RUSSET = "Russet",
+  COPPER = "Copper",
+  CRIMSON = "Crimson",
+  EMERALD = "Emerald",
+  OBSIDIAN = "Obsidian",
+}
+
+export enum PigPattern {
+  SOLID = "Solid",
+  SPOTTED = "Spotted",
+  BELTED = "Belted",
+  STRIPED = "Striped",
+  DAPPLED = "Dappled",
+  TUXEDO = "Tuxedo",
+  BRINDLE = "Brindle",
+  MOTTLED = "Mottled",
 }
 
 export interface Position {
@@ -56,9 +77,11 @@ export interface TacticalSeed {
 export interface Pig {
   id: string;
   color: PigColor;
+  pattern?: PigPattern;
   isSpotted: boolean;
   spotColor?: string;
   size: PigSize;
+  tuskInches?: number;
   tuskHeight: number;
   snoutLength: number;
   points: number;
@@ -133,6 +156,16 @@ export const COLOR_PALETTE: Record<PigColor, ColorScheme> = {
   [PigColor.AMBER]: { base: "#ffbf00", dark: "#cc9900", light: "#ffd24d", border: "#806000" },
   [PigColor.GRAY]: { base: "#808080", dark: "#595959", light: "#a6a6a6", border: "#333333" },
   [PigColor.PEACH]: { base: "#ffcba4", dark: "#e69a6b", light: "#ffe2cc", border: "#b36232" },
+  [PigColor.RED]: { base: "#d93829", dark: "#991f14", light: "#ff6b5c", border: "#661109" },
+  [PigColor.TAN]: { base: "#d2b48c", dark: "#a6855b", light: "#ebd5b7", border: "#735938" },
+  [PigColor.CHESTNUT]: { base: "#7b3f2a", dark: "#522516", light: "#a65d43", border: "#36160c" },
+  [PigColor.CHARCOAL]: { base: "#36454f", dark: "#1e272e", light: "#5c707e", border: "#10161b" },
+  [PigColor.CREAM]: { base: "#f5ebd6", dark: "#cfc1a3", light: "#fffaf0", border: "#998a6b" },
+  [PigColor.RUSSET]: { base: "#80461b", dark: "#522a0d", light: "#ad652f", border: "#331906" },
+  [PigColor.COPPER]: { base: "#b87333", dark: "#874f1c", light: "#db995a", border: "#57300d" },
+  [PigColor.CRIMSON]: { base: "#9e1b32", dark: "#690c1d", light: "#cf3c56", border: "#420510" },
+  [PigColor.EMERALD]: { base: "#1d8348", dark: "#11572e", light: "#38b36c", border: "#09361b" },
+  [PigColor.OBSIDIAN]: { base: "#151522", dark: "#08080f", light: "#31314d", border: "#a855f7" },
 };
 
 export const GAME_CONFIG = {

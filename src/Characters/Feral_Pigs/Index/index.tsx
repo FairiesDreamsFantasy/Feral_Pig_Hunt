@@ -32,7 +32,17 @@ export const FERAL_PIG_INDEX_CONFIG: FeralPigGenerationConfig = {
     [FeralPigColor.SILVER]: 0.8,
     [FeralPigColor.AMBER]: 1.15,
     [FeralPigColor.GRAY]: 1.05,
-    [FeralPigColor.PEACH]: 1.12
+    [FeralPigColor.PEACH]: 1.12,
+    [FeralPigColor.RED]: 0.92,
+    [FeralPigColor.TAN]: 1.08,
+    [FeralPigColor.CHESTNUT]: 0.88,
+    [FeralPigColor.CHARCOAL]: 0.82,
+    [FeralPigColor.CREAM]: 1.06,
+    [FeralPigColor.RUSSET]: 0.94,
+    [FeralPigColor.COPPER]: 0.85,
+    [FeralPigColor.CRIMSON]: 0.78,
+    [FeralPigColor.EMERALD]: 0.84,
+    [FeralPigColor.OBSIDIAN]: 0.65,
   },
   baseSquealFrequency: 880, // Hz
   tacticalSpeedMultiplier: 1.15

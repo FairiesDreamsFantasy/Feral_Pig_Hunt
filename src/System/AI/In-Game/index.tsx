@@ -29,6 +29,8 @@ import { inGameDriftGuardInstance } from './Drift_Guard/index.tsx';
 
 export * from './General/index.tsx';
 export * from './Drift_Guard/index.tsx';
+export * from './SpatialThreatMatrix.ts';
+export * from './FormationTacticsEngine.ts';
 export * as TTS from './TTS/index.tsx';
 export * from './TTS/index.tsx';
 
