@@ -145,4 +145,22 @@
   * Performance Helpers: `.hardware-accelerated` with GPU layer promotion (`will-change: transform, opacity; transform: translateZ(0);`).
   * Scrollbar Aesthetics: Dark `#050505` track, `#1f2937` thumb with `#39ff14` hover highlights.
 
+## <div align="center">11. Expanded Pig Variants, Biomechanics, & Feral Pigs With Score Values</div>
+* **Expanded Variant Matrix**:
+  * **23 Color Coats**: Pink, White, Green, Blue, Black, Brown, Purple, Orange, Gold, Silver, Amber, Gray, Peach, Red, Tan, Chestnut, Charcoal, Cream, Russet, Copper, Crimson, Emerald, Obsidian.
+  * **8 Coat Patterns**: Solid, Spotted, Belted, Striped, Dappled, Tuxedo, Brindle, Mottled.
+  * **Scientific Tusk Lengths (+12" Expansion)**: Juvenile `2"` up to apex trophy `16"` (`[2, 4, 6, 8, 10, 12, 14, 16]`), mapped proportionally via `tuskInchesToPixels(in) = 4 + 1.1 * clamp(in, 2, 16)`.
+  * **Variable HP & Score Formula**:
+    $$\text{HP} = \text{BaseHP}(\text{Size}) + \text{ArmorBonus}(\text{Color}) + \text{TuskMaturityBonus}$$
+    $$\text{Score} = \text{round}_5\left(\text{BaseScore}(\text{Size}) \cdot M_{\text{color}} + B_{\text{pattern}} + 25 \cdot \text{TuskInches} + 75 \cdot (\text{HP} - 1)\right)$$
+    plus `DIVING_INTERCEPT_BONUS = 250` PTS when intercepted mid-dive.
+* **Procedural Feral Pig Biomechanics (`System/Visuals/Animations/HarmonicKinematics.ts`)**:
+  * Articulated snuffling snout (`snoutOffsetY`, `snoutFlareScale`, `nostrilPulseRadius`).
+  * Fierce glowing eyes with natural saccade tracking (`eyeSaccadeX`, `eyeSaccadeY`) and periodic eyelid blinking (`eyelidOpenRatio`).
+  * Whipping curly tail (`tailAngleRad`, `tailCurlAmplitude`) and flaring dorsal/cheek bristles (`bristleFlareAngle`).
+* **AI & Resolution Flat Modules**:
+  * `System/AI/In-Game/SpatialThreatMatrix.ts`, `FormationTacticsEngine.ts`.
+  * `System/Visuals/Resolution/DPIScalingAndViewport.ts`, `PixelDensityMetrics.ts`.
+* **Catalog View (`System/UI/Feral_Pigs_With_Score_Values/`)**:
+  * Semantic HTML field guide with live animated canvas previews, HP bars, filters, and bottom navigation (`Go Back` on left, `Start Game` on right).
 

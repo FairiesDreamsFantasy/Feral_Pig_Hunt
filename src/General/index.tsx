@@ -46,15 +46,38 @@ export enum FeralPigColor {
   SILVER = 'Silver',
   AMBER = 'Amber',
   GRAY = 'Gray',
-  PEACH = 'Peach'
+  PEACH = 'Peach',
+  RED = 'Red',
+  TAN = 'Tan',
+  CHESTNUT = 'Chestnut',
+  CHARCOAL = 'Charcoal',
+  CREAM = 'Cream',
+  RUSSET = 'Russet',
+  COPPER = 'Copper',
+  CRIMSON = 'Crimson',
+  EMERALD = 'Emerald',
+  OBSIDIAN = 'Obsidian'
+}
+
+export enum FeralPigPattern {
+  SOLID = 'Solid',
+  SPOTTED = 'Spotted',
+  BELTED = 'Belted',
+  STRIPED = 'Striped',
+  DAPPLED = 'Dappled',
+  TUXEDO = 'Tuxedo',
+  BRINDLE = 'Brindle',
+  MOTTLED = 'Mottled'
 }
 
 export interface FeralPigAttributes {
   id: string;
   color: FeralPigColor;
+  pattern: FeralPigPattern;
   isSpotted: boolean;
   spotColor?: string;
   size: FeralPigSize;
+  tuskInches: number;
   tuskHeight: number;
   snoutLength: number;
   points: number;
@@ -64,6 +87,7 @@ export interface FeralPigAttributes {
   originPosition: Vector2D;
   velocity: Vector2D;
   diveAngle: number;
+  gazeOffset?: number;
   isDiving: boolean;
   diveTimer: number;
   diveProgress: number;

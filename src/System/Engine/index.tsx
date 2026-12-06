@@ -8,7 +8,7 @@ import {
   Star,
   Vector2D,
 } from '../General/index.tsx';
-import { createFeralPig } from '../../Characters/Feral_Pigs/index.tsx';
+import { createFeralPig, DIVING_INTERCEPT_BONUS } from '../../Characters/Feral_Pigs/index.tsx';
 import { createHogAssassinLaser } from '../../Characters/Hunters/Hog_Assassin/index.tsx';
 import {
   playChargeSFX,
@@ -26,6 +26,9 @@ import {
   calculateTacticalWaveParameters,
   calculateDynamicAITension,
   calculatePredictiveIntercept,
+  selectOptimalDiver,
+  computeFormationOffset,
+  computeFlankingVelocityX,
   PlayerSessionTelemetry,
   DynamicAITension,
   announceInGameWaveComplete,
@@ -211,14 +214,13 @@ export class ArcadeEngine {
 
     const timeSec = this.frameCount * 0.03;
     const waveMult = this.activeTacticalSeed ? this.activeTacticalSeed.waveSpeedMultiplier : 1.0;
-    const formationOffsetX = Math.sin(timeSec * waveMult) * 35;
-    const formationOffsetY = Math.cos(timeSec * 0.5) * 8;
+    const formationPattern = this.activeTacticalSeed?.formationPattern || 'standard_grid';
 
     this.diveCooldown--;
     if (this.diveCooldown <= 0 && this.pigs.length > 0) {
       const availablePigs = this.pigs.filter((p) => !p.isDiving);
-      if (availablePigs.length > 0) {
-        const diver = availablePigs[Math.floor(Math.random() * availablePigs.length)];
+      const diver = selectOptimalDiver(availablePigs, this.playerPos, aiTension.tensionScore);
+      if (diver) {
         diver.isDiving = true;
         diver.diveProgress = 0;
         diver.diveTimer = 0;
@@ -240,7 +242,12 @@ export class ArcadeEngine {
           };
         } else {
           diver.velocity = {
-            x: (this.playerPos.x - diver.position.x) * 0.015,
+            x: computeFlankingVelocityX(
+              diver.position.x,
+              this.playerPos.x,
+              diver.formationIndex,
+              aiTension.tensionScore
+            ),
             y: baseSpeedY * (aiTension.tensionScore * 0.35 + 0.65),
           };
         }
@@ -250,9 +257,18 @@ export class ArcadeEngine {
 
     for (let i = this.pigs.length - 1; i >= 0; i--) {
       const pig = this.pigs[i];
+      pig.t += pig.isDiving ? 0.14 : 0.06;
+      pig.gazeOffset = Math.max(
+        -1,
+        Math.min(1, (this.playerPos.x - pig.position.x) / (ARCADE_SETTINGS.CANVAS_WIDTH * 0.45))
+      );
+
       if (!pig.isDiving) {
-        pig.position.x = pig.originPosition.x + formationOffsetX;
-        pig.position.y = pig.originPosition.y + formationOffsetY;
+        const row = Math.floor(pig.formationIndex / 10);
+        const col = pig.formationIndex % 10;
+        const { dx, dy } = computeFormationOffset(row, col, 9, timeSec, waveMult, formationPattern);
+        pig.position.x = pig.originPosition.x + dx;
+        pig.position.y = pig.originPosition.y + dy;
       } else {
         const rho = 1.225;
         const Cd = 0.47;
@@ -358,7 +374,7 @@ export class ArcadeEngine {
           const hitPan = (pig.position.x - this.playerPos.x) / (ARCADE_SETTINGS.CANVAS_WIDTH / 2);
           if (pig.hp <= 0) {
             const isLarge = pig.size === FeralPigSize.GIANT || pig.size === FeralPigSize.LARGE;
-            const pointsAwarded = pig.isDiving ? pig.points + 150 : pig.points;
+            const pointsAwarded = pig.isDiving ? pig.points + DIVING_INTERCEPT_BONUS : pig.points;
             this.score += pointsAwarded;
             this.saveHighScore();
             this.createExplosion(pig.position.x, pig.position.y, isLarge ? 25 : 14, pig.color);
