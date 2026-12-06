@@ -83,6 +83,10 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
   const [tuskFilter, setTuskFilter] = useState<'ALL' | number>('ALL');
   const [sortBy, setSortBy] = useState<'SCORE_DESC' | 'SCORE_ASC' | 'HP_DESC' | 'TUSK_DESC'>('SCORE_DESC');
 
+  // Pagination state (12 items per page to prevent infinite scrolling)
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const itemsPerPage = 12;
+
   const filteredCatalog = useMemo(() => {
     const matching = catalog.filter((item) => {
       if (sizeFilter !== 'ALL' && item.size !== sizeFilter) return false;
@@ -100,6 +104,19 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
     });
   }, [catalog, sizeFilter, colorFilter, patternFilter, tuskFilter, sortBy]);
 
+  // Reset to page 1 whenever filters or sort change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [sizeFilter, colorFilter, patternFilter, tuskFilter, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCatalog.length / itemsPerPage));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedCatalog = useMemo(() => {
+    const start = (safeCurrentPage - 1) * itemsPerPage;
+    return filteredCatalog.slice(start, start + itemsPerPage);
+  }, [filteredCatalog, safeCurrentPage, itemsPerPage]);
+
   return (
     <div
       id="Feral_Pigs_With_Score_Values_Page"
@@ -110,7 +127,7 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
           Feral Pigs With Score Values
         </h1>
         <p className="text-xs md:text-sm font-mono text-[#00f0ff] max-w-3xl mx-auto leading-relaxed">
-          Complete field index of Feral Pig color coats, patterns, scientific tusk lengths (2&quot; to 16&quot;), variable HP armor ratings, and adjusted combat score values. Intercepting any pig mid-dive awards an extra +{CATALOG_CONSTANTS.DIVING_INTERCEPT_BONUS} PTS.
+          Complete field index of Feral Pig color coats, patterns, scientific tusk lengths (2&quot; to 16&quot;), variable HP armor ratings, and balanced combat score values. Intercepting any pig mid-dive awards an extra +{CATALOG_CONSTANTS.DIVING_INTERCEPT_BONUS} PTS.
         </p>
       </header>
 
@@ -160,7 +177,7 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
               id="Catalog_Filter_Heading"
               className="text-sm font-bold uppercase tracking-wider text-[#00f0ff] font-mono"
             >
-              Filter &amp; Sort Variants ({filteredCatalog.length} of {catalog.length} shown)
+              Filter &amp; Sort Variants ({filteredCatalog.length} total, Page {safeCurrentPage} of {totalPages})
             </h2>
             {(sizeFilter !== 'ALL' ||
               colorFilter !== 'ALL' ||
@@ -271,14 +288,20 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
         </section>
 
         <section aria-labelledby="Feral_Pigs_List_Heading" className="space-y-4">
-          <h2
-            id="Feral_Pigs_List_Heading"
-            className="text-base md:text-lg font-bold uppercase tracking-widest text-white pixel-font"
-          >
-            Feral Pig Variants Directory
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2
+              id="Feral_Pigs_List_Heading"
+              className="text-base md:text-lg font-bold uppercase tracking-widest text-white pixel-font"
+            >
+              Feral Pig Variants Directory (Page {safeCurrentPage} of {totalPages})
+            </h2>
+            <span className="text-xs font-mono text-gray-400">
+              Showing {(safeCurrentPage - 1) * itemsPerPage + 1}–
+              {Math.min(safeCurrentPage * itemsPerPage, filteredCatalog.length)} of {filteredCatalog.length}
+            </span>
+          </div>
 
-          {filteredCatalog.length === 0 ? (
+          {paginatedCatalog.length === 0 ? (
             <p className="font-mono text-sm text-gray-400 bg-[#0e0e17] border border-[#2a2a3c] p-6 text-center">
               No feral pig variants match the selected filter combination.
             </p>
@@ -288,7 +311,7 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
               role="list"
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
             >
-              {filteredCatalog.map((entry, idx) => (
+              {paginatedCatalog.map((entry, idx) => (
                 <li key={entry.id}>
                   <article className="h-full bg-[#0d0d16] border border-[#2a2a3c] hover:border-[#00f0ff] transition p-4 flex flex-col justify-between gap-4">
                     <div className="flex items-start gap-4">
@@ -343,6 +366,53 @@ export const FeralPigsWithScoreValues: React.FC<FeralPigsWithScoreValuesProps> =
                 </li>
               ))}
             </ul>
+          )}
+
+          {/* Pagination Navigation Controls (Scientific alternative to infinite scroll) */}
+          {totalPages > 1 && (
+            <nav
+              id="Catalog_Pagination_Controls"
+              aria-label="Feral Pig Catalog Pagination"
+              className="flex items-center justify-center gap-2 pt-6 font-mono text-xs"
+            >
+              <button
+                type="button"
+                onClick={() => setCurrentPage(1)}
+                disabled={safeCurrentPage === 1}
+                className="px-3 py-2 bg-[#0d0d1a] border border-gray-700 text-[#00f0ff] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#00f0ff]/10 cursor-pointer"
+              >
+                First
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safeCurrentPage === 1}
+                className="px-3 py-2 bg-[#0d0d1a] border border-gray-700 text-[#00f0ff] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#00f0ff]/10 cursor-pointer"
+              >
+                Previous
+              </button>
+
+              <div className="px-4 py-2 bg-black border border-[#2a2a3c] text-white font-bold">
+                Page {safeCurrentPage} of {totalPages}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safeCurrentPage === totalPages}
+                className="px-3 py-2 bg-[#0d0d1a] border border-gray-700 text-[#00f0ff] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#00f0ff]/10 cursor-pointer"
+              >
+                Next
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage(totalPages)}
+                disabled={safeCurrentPage === totalPages}
+                className="px-3 py-2 bg-[#0d0d1a] border border-gray-700 text-[#00f0ff] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#00f0ff]/10 cursor-pointer"
+              >
+                Last
+              </button>
+            </nav>
           )}
         </section>
 

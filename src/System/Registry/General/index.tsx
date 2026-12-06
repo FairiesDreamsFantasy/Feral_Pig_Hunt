@@ -1,3 +1,6 @@
+/**
+ * System/Registry/General/index.tsx
+ */
 export interface RegistryNode {
   path: string;
   description: string;
@@ -5,8 +8,8 @@ export interface RegistryNode {
   meta?: Record<string, any>;
 }
 
-export const BUILD_VERSION = "0.6";
-export const BUILD_DATE = "2026-10-25";
+export const BUILD_VERSION = "0.7";
+export const BUILD_DATE = "2026-12-05";
 
 export const MASTER_REGISTRY: Record<string, RegistryNode> = {
   "UI/": { path: "UI/", description: "Root UI element manager", status: "active" },
@@ -25,6 +28,7 @@ export const MASTER_REGISTRY: Record<string, RegistryNode> = {
   "Visuals/": { path: "Visuals/", description: "Relativistic starfield aberration and Doppler shift", status: "active" },
   "Sound/": { path: "Sound/", description: "Multi-bitrate oscillator synthesis engine", status: "active" },
   "UI/Modal/Insert_AI/": { path: "UI/Modal/Insert_AI/", description: "User modal interface for Google Gemini API key entry, model selection, plan tier toggling, and live latency diagnostics", status: "active" },
+  "UI/Feral_Pigs_With_Score_Values/": { path: "UI/Feral_Pigs_With_Score_Values/", description: "Paginated catalog view for feral pig color coats, patterns, scientific tusks, variable HP, and balanced 75% reduced score values", status: "active" },
   "AI/": { path: "AI/", description: "Tactical algorithms and Gemini AI seed generator", status: "active" },
   "AI/Index/": { path: "AI/Index/", description: "Master coordinator and aggregator node for AI Subsystem Registry", status: "active" },
   "AI/External/Gemini/": { path: "AI/External/Gemini/", description: "External Google Gemini generative model integration", status: "active" },
