@@ -1,0 +1,40 @@
+{
+  "name": "Feral Pig Hunt",
+  "version": "0.7",
+  "buildDate": "2026-12-05",
+  "cacheName": "feral-pig-hunt-v0.7",
+  "files": {
+    "index.html": {
+      "bytes": 877,
+      "sha256": "042e563d94b4771fb3f7a41ffbcf0a377a4751f5d0fa6695a95f7a4efb68622c"
+    },
+    "SW.js": {
+      "bytes": 1213,
+      "sha256": "bc2d64934eb83464e0a778fc05a75f5320bb08b4ab93a989638a90c32397304b"
+    },
+    "Assets/index.html": {
+      "bytes": 697,
+      "sha256": "767ebed242c326ba398de45b8d6431c340236b5007d245db4e560d6f91f378af"
+    },
+    "Assets/CSS/index.html": {
+      "bytes": 706,
+      "sha256": "4d8c35e1ec1b064b1e5135639d875d816964f62dc0147771a41f9675fbc2574d"
+    },
+    "Assets/CSS/style.css": {
+      "bytes": 49207,
+      "sha256": "497197ebd6a600d1ce70bfd132491a86933aa495169490641a52561fba638435"
+    },
+    "Assets/JS/index.html": {
+      "bytes": 706,
+      "sha256": "4d8c35e1ec1b064b1e5135639d875d816964f62dc0147771a41f9675fbc2574d"
+    },
+    "Assets/JS/index.js": {
+      "bytes": 800150,
+      "sha256": "772f16d561232b59824057a0b64e7cf7d7777e3324b964302c3406ba36ba4091"
+    },
+    "Assets/JS/runtime.js": {
+      "bytes": 1278,
+      "sha256": "418bd3f4599c3b767a50a7a73e49001e479238882d851f71ce8436f0b85c4e41"
+    }
+  }
+}

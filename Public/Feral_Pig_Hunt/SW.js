@@ -2,7 +2,7 @@
  * Feral Pig Hunt - Standalone Service Worker (SW.js)
  * Caches essential shell assets for offline gameplay and instant re-loads.
  */
-const CACHE_NAME = 'feral-pig-hunt-v0.6';
+const CACHE_NAME = 'feral-pig-hunt-v0.7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
