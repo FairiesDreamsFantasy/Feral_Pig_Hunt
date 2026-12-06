@@ -475,6 +475,10 @@ Generate tactical parameters for Wave ${waveNumber}. Output strictly valid JSON.
           responseSchema: {
             type: Type.OBJECT,
             properties: {
+              seedNumber: {
+                type: Type.INTEGER,
+                description: 'Procedural pseudorandom seed integer',
+              },
               waveSpeedMultiplier: {
                 type: Type.NUMBER,
                 description: 'Relative speed factor from 1.05 to 1.85',
@@ -483,25 +487,27 @@ Generate tactical parameters for Wave ${waveNumber}. Output strictly valid JSON.
                 type: Type.NUMBER,
                 description: 'Dive frequency factor from 1.0 to 2.4',
               },
-              pigBattleCry: {
-                type: Type.STRING,
-                description: 'Short comedic retro feral pig quote with oinks',
-              },
-              seedNumber: {
-                type: Type.INTEGER,
-                description: 'Procedural pseudorandom seed integer',
-              },
               spottedRatio: {
                 type: Type.NUMBER,
                 description: 'Ratio of spotted pigs between 0.1 and 0.6',
               },
+              formationPattern: {
+                type: Type.STRING,
+                description: 'One of: standard_grid, v_formation, honeycomb, delta_wing',
+              },
+              pigQuotes: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: 'Array of 3 short comedic retro feral pig battle cries with oinks',
+              },
             },
             required: [
+              'seedNumber',
               'waveSpeedMultiplier',
               'diveAggression',
-              'pigBattleCry',
-              'seedNumber',
               'spottedRatio',
+              'formationPattern',
+              'pigQuotes',
             ],
           },
         },

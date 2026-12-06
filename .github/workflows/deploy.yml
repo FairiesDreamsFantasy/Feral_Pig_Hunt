@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - Stable
+  pull_request:
+    branches:
+      - Stable
   workflow_dispatch:
 
 permissions:
@@ -37,12 +40,44 @@ jobs:
       - name: Build Standalone Game Bundle
         run: npm run build
 
-      - name: Extract Build Metadata
+      - name: Extract & Verify Build Metadata
         id: meta
         run: |
-          VERSION=$(node -e "const fs=require('fs');const s=fs.readFileSync('src/System/Registry/General/index.tsx','utf8');const m=s.match(/BUILD_VERSION\s*=\s*['\"]([^'\"]+)['\"]/);console.log(m?m[1]:'0.6');")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v${VERSION}-b${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("fs");
+            const reg = fs.readFileSync("src/System/Registry/General/index.tsx", "utf8");
+            const verMatch = reg.match(/BUILD_VERSION\s*=\s*["\x27]([^"\x27]+)["\x27]/);
+            const dateMatch = reg.match(/BUILD_DATE\s*=\s*["\x27]([^"\x27]+)["\x27]/);
+            if (!verMatch || !dateMatch) {
+              throw new Error("Missing BUILD_VERSION or BUILD_DATE in Registry/General/index.tsx");
+            }
+            const version = verMatch[1];
+            const buildDate = dateMatch[1];
+            const manifest = JSON.parse(fs.readFileSync("Public/Feral_Pig_Hunt/build-manifest.json", "utf8"));
+            if (manifest.version !== version || manifest.buildDate !== buildDate) {
+              throw new Error("Bundle manifest version mismatch: " + JSON.stringify(manifest));
+            }
+            const sw = fs.readFileSync("Public/Feral_Pig_Hunt/SW.js", "utf8");
+            if (!sw.includes("feral-pig-hunt-v" + version)) {
+              throw new Error("SW.js cache version mismatch");
+            }
+            const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, "version=" + version + "\n");
+            fs.appendFileSync(out, "build_date=" + buildDate + "\n");
+            fs.appendFileSync(out, "tag=v" + version + "-b" + process.env.GITHUB_RUN_NUMBER + "\n");
+          '
+
+      - name: Sync Compiled Bundle to Stable Branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/Stable'
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Public/Feral_Pig_Hunt Public/Assets
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(build): sync predictable production bundle v${{ steps.meta.outputs.version }} [skip ci]"
+            git push origin HEAD:Stable
+          fi
 
       - name: Upload Production Bundle Artifact
         uses: actions/upload-artifact@v4
@@ -54,6 +89,7 @@ jobs:
           retention-days: 30
 
       - name: Package Release Zip
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p release-output
           if [ -d "Public/Feral_Pig_Hunt" ]; then
@@ -64,14 +100,14 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        if: github.ref == 'refs/heads/Stable'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/Stable'
         uses: softprops/action-gh-release@v2
         with:
           files: release-output/Feral_Pig_Hunt_Bundle.zip
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Feral Pig Hunt - Compiled Production Build v${{ steps.meta.outputs.version }} (Build ${{ github.run_number }})
           body: |
-            Automated production build generated from `Stable` branch merge by GitHub Actions.
+            Automated production build v${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.build_date }}) generated from `Stable` branch by GitHub Actions.
 
             **Server Deployment Info:**
             - **VPS Repository**: `/home/fairiesd/repositories/Feral-Pig-Hunt`

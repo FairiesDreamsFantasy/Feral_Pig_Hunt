@@ -52,6 +52,14 @@ export const GEMINI_MODEL_CATALOG: GeminiModelDescriptor[] = [
     recommended: true,
   },
   {
+    id: 'gemini-2.0-flash',
+    name: 'Gemini 2.0 Flash',
+    tier: 'free',
+    contextTokens: 1048576,
+    rpmLimit: 15,
+    description: 'High-speed 2.0 generation with low latency and structured JSON output.',
+  },
+  {
     id: 'gemini-2.5-flash',
     name: 'Gemini 2.5 Flash',
     tier: 'free',
