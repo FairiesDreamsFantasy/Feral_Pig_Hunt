@@ -28,8 +28,10 @@ export const AI_SUBSYSTEM_MANIFEST: Record<string, AISubsystemDescriptor> = {
   },
 };
 
+import { BUILD_VERSION } from '../../../Registry/General/index.tsx';
+
 export const AIIndexGeneral = {
-  version: '0.6',
+  version: BUILD_VERSION,
   subsystemsCount: 2,
   operationalState: 'NOMINAL',
   manifest: AI_SUBSYSTEM_MANIFEST,

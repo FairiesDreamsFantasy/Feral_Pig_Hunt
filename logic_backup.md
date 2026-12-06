@@ -150,10 +150,10 @@
   * **23 Color Coats**: Pink, White, Green, Blue, Black, Brown, Purple, Orange, Gold, Silver, Amber, Gray, Peach, Red, Tan, Chestnut, Charcoal, Cream, Russet, Copper, Crimson, Emerald, Obsidian.
   * **8 Coat Patterns**: Solid, Spotted, Belted, Striped, Dappled, Tuxedo, Brindle, Mottled.
   * **Scientific Tusk Lengths (+12" Expansion)**: Juvenile `2"` up to apex trophy `16"` (`[2, 4, 6, 8, 10, 12, 14, 16]`), mapped proportionally via `tuskInchesToPixels(in) = 4 + 1.1 * clamp(in, 2, 16)`.
-  * **Variable HP & Score Formula**:
+  * **Variable HP & Balanced Score Formula (V0.7, 75% Classic Arcade Adjustment)**:
     $$\text{HP} = \text{BaseHP}(\text{Size}) + \text{ArmorBonus}(\text{Color}) + \text{TuskMaturityBonus}$$
-    $$\text{Score} = \text{round}_5\left(\text{BaseScore}(\text{Size}) \cdot M_{\text{color}} + B_{\text{pattern}} + 25 \cdot \text{TuskInches} + 75 \cdot (\text{HP} - 1)\right)$$
-    plus `DIVING_INTERCEPT_BONUS = 250` PTS when intercepted mid-dive.
+    $$\text{Score} = \text{round}_5\left(\text{BaseScore}(\text{Size}) \cdot M_{\text{color}} + B_{\text{pattern}} + 6.25 \cdot \text{TuskInches} + 20 \cdot (\text{HP} - 1)\right)$$
+    where $\text{BaseScore} \in \{25, 60, 125, 250\}$ and `DIVING_INTERCEPT_BONUS = 60` PTS when intercepted mid-dive.
 * **Procedural Feral Pig Biomechanics (`System/Visuals/Animations/HarmonicKinematics.ts`)**:
   * Articulated snuffling snout (`snoutOffsetY`, `snoutFlareScale`, `nostrilPulseRadius`).
   * Fierce glowing eyes with natural saccade tracking (`eyeSaccadeX`, `eyeSaccadeY`) and periodic eyelid blinking (`eyelidOpenRatio`).
@@ -162,5 +162,11 @@
   * `System/AI/In-Game/SpatialThreatMatrix.ts`, `FormationTacticsEngine.ts`.
   * `System/Visuals/Resolution/DPIScalingAndViewport.ts`, `PixelDensityMetrics.ts`.
 * **Catalog View (`System/UI/Feral_Pigs_With_Score_Values/`)**:
-  * Semantic HTML field guide with live animated canvas previews, HP bars, filters, and bottom navigation (`Go Back` on left, `Start Game` on right).
+  * Semantic HTML field guide with live animated canvas previews, HP bars, filters, 12-item pagination (`First`, `Previous`, `Page X of Y`, `Next`, `Last`), and bottom navigation (`Go Back` on left, `Start Game` on right).
 
+## <div align="center">12. V0.7 Predictable Build & Deployment Pipeline</div>
+* **Predictable Bundle Verification (`scripts/update_production_bundle.ts`)**:
+  * Dynamically reads `BUILD_VERSION` and `BUILD_DATE` from `System/Registry/General/`.
+  * Stamps `Public/Feral_Pig_Hunt/SW.js` (`feral-pig-hunt-v0.7`) and generates SHA-256 `Public/Feral_Pig_Hunt/build-manifest.json`.
+* **CI/CD & cPanel Sync (`.github/workflows/deploy.yml`, `.cpanel.yml`)**:
+  * Validates `Stable` pushes and pull requests, verifies manifest & Service Worker consistency, syncs `Public/Feral_Pig_Hunt/` on `Stable`, and deploys cleanly to `/home/fairiesd/public_html/Arcade/Feral_Pig_Hunt`.
